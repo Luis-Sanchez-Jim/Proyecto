@@ -57,3 +57,57 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## API
+
+### URL Base
+- **Local:** `tu-url-local`
+- **Producción:** `https://ygtnw.website/`
+- **Documentación interactiva (Scramble):** `/docs/api` *(acceso restringido exclusivamente a usuarios autenticados con rol `admin`)*.
+
+### Autenticación (Laravel Sanctum)
+La API utiliza tokens **Bearer** con expiración de 7 días.
+1. Envía una petición `POST` a `/api/v1/login` con el encabezado `Accept: application/json` y el siguiente cuerpo JSON:
+   ```json
+   {
+     "email": "admin@ejemplo.com",
+     "password": "tu-password"
+   }
+   ```
+2. Copia el `token` recibido en la respuesta y envíalo en el encabezado de las demás peticiones:
+   ```text
+   Authorization: Bearer <TU_TOKEN>
+   ```
+
+### Autorización y Roles (Policies)
+- **Rol `user` (por defecto):** Puede consultar información mediante peticiones `GET`.
+- **Rol `admin`:** Puede consultar, crear, actualizar y eliminar registros (`GET`, `POST`, `PUT/PATCH`, `DELETE`), además de visualizar la documentación en `/docs/api`.
+
+### Endpoints Principales (`/api/v1`)
+
+| Método | Ruta | Descripción | Permisos |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/login` | Inicia sesión y devuelve el Bearer Token | Público |
+| `POST` | `/logout` | Revoca el token actual | Autenticado |
+| `GET` | `/proveedores` | Lista todos los proveedores | `user` / `admin` |
+| `POST` | `/proveedores` | Crea un nuevo proveedor | Solo `admin` |
+| `GET` | `/proveedores/{id}` | Muestra un proveedor específico | `user` / `admin` |
+| `PUT/PATCH` | `/proveedores/{id}` | Actualiza un proveedor | Solo `admin` |
+| `DELETE` | `/proveedores/{id}` | Elimina un proveedor | Solo `admin` |
+| `GET` | `/proveedores/{id}/productos` | Consulta los productos de un proveedor | `user` / `admin` |
+| `GET` | `/productos` | Lista todos los productos con su proveedor | `user` / `admin` |
+| `POST` | `/productos` | Crea un nuevo producto | Solo `admin` |
+| `GET` | `/productos/{id}` | Muestra un producto específico | `user` / `admin` |
+| `PUT/PATCH` | `/productos/{id}` | Actualiza un producto | Solo `admin` |
+| `DELETE` | `/productos/{id}` | Elimina un producto | Solo `admin` |
+| `GET` | `/productos/referencia/{ref}` | Busca productos por referencia | `user` / `admin` |
+| `GET` | `/productos/bajo-inventario` | Consulta productos con stock bajo (`?limite=5`) | `user` / `admin` |
+| `PATCH` | `/productos/{id}/precio-stock` | Actualiza precio y/o existencias | Solo `admin` |
+| `GET` | `/tasa-cambio` | Consulta la tasa de cambio hacia COP (`?moneda=USD`) | `user` / `admin` |
+
+### Consumo de API Pública
+Se integró el servicio externo **ExchangeRate-API** (`https://er-api.com{moneda}`) en `app/Services/ApiPublicaService.php` mediante el cliente `Http` de Laravel:
+- **Encabezados y parámetros:** Envía `Accept: application/json` y `User-Agent`, aceptando el parámetro dinámico `moneda` (por defecto `USD`).
+- **Resiliencia y rendimiento:** Configurado con `timeout(15)`, `retry(2, 200)` y almacenamiento en caché durante 60 minutos (`Cache::remember`).
+- **Interpretación de respuestas y códigos HTTP:** Extrae únicamente los campos relevantes del JSON (`rates.COP`, `time_last_update_utc`) y maneja de forma controlada respuestas `200 OK`, errores de cliente (`4xx`), errores del servidor (`5xx`) y fallos de conexión (`504`).
+
