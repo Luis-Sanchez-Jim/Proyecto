@@ -18,12 +18,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Solo permite ver /docs/api y /docs/api.json a usuarios autenticados con rol 'admin'
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         Gate::define('viewApiDocs', function (User $user) {
             return $user->role === 'admin';
         });
 
-        // Habilita la autenticación Bearer en Scramble
         Scramble::configure()
             ->withDocumentTransformers(function (OpenApi $openApi) {
                 $openApi->secure(

@@ -62,7 +62,7 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 ### URL Base
 - **Local:** `tu-url-local`
-- **Producción:** `https://ygtnw.website/`
+- **Producción:** `https://ygtnw.website`
 - **Documentación interactiva (Scramble):** `/docs/api` *(acceso restringido exclusivamente a usuarios autenticados con rol `admin`)*.
 
 ### Autenticación (Laravel Sanctum)
