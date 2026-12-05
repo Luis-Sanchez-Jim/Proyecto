@@ -115,7 +115,7 @@
                             </a>
                             <hr class="border-neutral-800 my-1">
 
-                            <a href="{{ asset('securesys.apk') }}" download="SecureSys.apk" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition text-center flex items-center justify-center gap-2">
+                            <a href="https://github.com/Luis-Sanchez-Jim/Proyecto/releases/download/v1.0.0/securesys.apk" download="SecureSys.apk" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition text-center flex items-center justify-center gap-2">
                                 <i class="bi bi-android2 text-base"></i>
                                 <span>Descargar App Android (.APK)</span>
                             </a>
