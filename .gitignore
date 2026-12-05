@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+# Proyecto móvil Flet
+/mobile/.venv/
+/mobile/build/
+/mobile/__pycache__/
