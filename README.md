@@ -61,27 +61,27 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 ## API
 
 ### URL Base
-- **Local:** `tu-url-local`
+- **Local:** `http://127.0.0`
 - **Producción:** `https://ygtnw.website`
 - **Documentación interactiva (Scramble):** `/docs/api` *(acceso restringido exclusivamente a usuarios autenticados con rol `admin`)*.
 
 ### Autenticación (Laravel Sanctum)
 La API utiliza tokens **Bearer** con expiración de 7 días.
-1. Envía una petición `POST` a `/api/v1/login` con el encabezado `Accept: application/json` y el siguiente cuerpo JSON:
+1. Envía una petición `POST` a `/api/v1/login` con el encabezado `Accept: application/json` y el cuerpo JSON:
    ```json
    {
-     "email": "admin@ejemplo.com",
+     "email": "email@ejemplo.com",
      "password": "tu-password"
    }
    ```
-2. Copia el `token` recibido en la respuesta y envíalo en el encabezado de las demás peticiones:
+2. Copia el `token` recibido y envíalo en el encabezado de las demás peticiones:
    ```text
    Authorization: Bearer <TU_TOKEN>
    ```
 
 ### Autorización y Roles (Policies)
-- **Rol `user` (por defecto):** Puede consultar información mediante peticiones `GET`.
-- **Rol `admin`:** Puede consultar, crear, actualizar y eliminar registros (`GET`, `POST`, `PUT/PATCH`, `DELETE`), además de visualizar la documentación en `/docs/api`.
+- **Rol `admin`:** Acceso completo (CRUD) sobre `clients`, `employes` y `reports`, además de acceso a la documentación en `/docs/api`.
+- **Rol `user`:** Puede crear nuevos reportes (`POST /api/v1/reports`) y consultar únicamente sus propios reportes (`GET /api/v1/reports`). El acceso a `clients`, `employes` y operaciones de modificación/eliminación está restringido (`403 Forbidden`).
 
 ### Endpoints Principales (`/api/v1`)
 
@@ -89,25 +89,20 @@ La API utiliza tokens **Bearer** con expiración de 7 días.
 | :--- | :--- | :--- | :--- |
 | `POST` | `/login` | Inicia sesión y devuelve el Bearer Token | Público |
 | `POST` | `/logout` | Revoca el token actual | Autenticado |
-| `GET` | `/proveedores` | Lista todos los proveedores | `user` / `admin` |
-| `POST` | `/proveedores` | Crea un nuevo proveedor | Solo `admin` |
-| `GET` | `/proveedores/{id}` | Muestra un proveedor específico | `user` / `admin` |
-| `PUT/PATCH` | `/proveedores/{id}` | Actualiza un proveedor | Solo `admin` |
-| `DELETE` | `/proveedores/{id}` | Elimina un proveedor | Solo `admin` |
-| `GET` | `/proveedores/{id}/productos` | Consulta los productos de un proveedor | `user` / `admin` |
-| `GET` | `/productos` | Lista todos los productos con su proveedor | `user` / `admin` |
-| `POST` | `/productos` | Crea un nuevo producto | Solo `admin` |
-| `GET` | `/productos/{id}` | Muestra un producto específico | `user` / `admin` |
-| `PUT/PATCH` | `/productos/{id}` | Actualiza un producto | Solo `admin` |
-| `DELETE` | `/productos/{id}` | Elimina un producto | Solo `admin` |
-| `GET` | `/productos/referencia/{ref}` | Busca productos por referencia | `user` / `admin` |
-| `GET` | `/productos/bajo-inventario` | Consulta productos con stock bajo (`?limite=5`) | `user` / `admin` |
-| `PATCH` | `/productos/{id}/precio-stock` | Actualiza precio y/o existencias | Solo `admin` |
-| `GET` | `/tasa-cambio` | Consulta la tasa de cambio hacia COP (`?moneda=USD`) | `user` / `admin` |
+| `GET` | `/clients` | Lista todos los clientes | Solo `admin` |
+| `POST` | `/clients` | Registra un nuevo cliente | Solo `admin` |
+| `GET` | `/clients/{id}` | Muestra el detalle de un cliente | Solo `admin` |
+| `PUT/PATCH` | `/clients/{id}` | Actualiza los datos de un cliente | Solo `admin` |
+| `DELETE` | `/clients/{id}` | Elimina un cliente | Solo `admin` |
+| `GET` | `/employes` | Lista todos los empleados | Solo `admin` |
+| `POST` | `/employes` | Registra un nuevo empleado | Solo `admin` |
+| `GET` | `/employes/{id}` | Muestra el detalle de un empleado | Solo `admin` |
+| `PUT/PATCH` | `/employes/{id}` | Actualiza los datos de un empleado | Solo `admin` |
+| `DELETE` | `/employes/{id}` | Elimina un empleado | Solo `admin` |
+| `GET` | `/reports` | Lista todos los reportes (`admin`) o los propios (`user`) | `admin` / `user` |
+| `POST` | `/reports` | Crea un nuevo reporte o novedad | `admin` / `user` |
+| `GET` | `/reports/{id}` | Muestra el detalle de un reporte | `admin` / dueño |
+| `PUT/PATCH` | `/reports/{id}` | Actualiza un reporte | Solo `admin` |
+| `DELETE` | `/reports/{id}` | Elimina un reporte | Solo `admin` |
 
-### Consumo de API Pública
-Se integró el servicio externo **ExchangeRate-API** (`https://er-api.com{moneda}`) en `app/Services/ApiPublicaService.php` mediante el cliente `Http` de Laravel:
-- **Encabezados y parámetros:** Envía `Accept: application/json` y `User-Agent`, aceptando el parámetro dinámico `moneda` (por defecto `USD`).
-- **Resiliencia y rendimiento:** Configurado con `timeout(15)`, `retry(2, 200)` y almacenamiento en caché durante 60 minutos (`Cache::remember`).
-- **Interpretación de respuestas y códigos HTTP:** Extrae únicamente los campos relevantes del JSON (`rates.COP`, `time_last_update_utc`) y maneja de forma controlada respuestas `200 OK`, errores de cliente (`4xx`), errores del servidor (`5xx`) y fallos de conexión (`504`).
 
