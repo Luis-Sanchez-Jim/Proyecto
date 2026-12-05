@@ -26,3 +26,5 @@ Thumbs.db
 /mobile/.venv/
 /mobile/build/
 /mobile/__pycache__/
+
+/public/securesys.apk

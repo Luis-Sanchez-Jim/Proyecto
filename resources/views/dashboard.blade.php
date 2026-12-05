@@ -113,6 +113,12 @@
                             <a href="{{ route('reports.userindex') }}" class="w-full bg-neutral-800 hover:bg-neutral-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition border border-neutral-700 text-center block">
                                 Ver mis reportes
                             </a>
+                            <hr class="border-neutral-800 my-1">
+
+                            <a href="{{ asset('securesys.apk') }}" download="SecureSys.apk" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition text-center flex items-center justify-center gap-2">
+                                <i class="bi bi-android2 text-base"></i>
+                                <span>Descargar App Android (.APK)</span>
+                            </a>
                         </div>
                     </div>
 
