@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreReportRequest;
 use App\Http\Requests\UpdateReportRequest;
@@ -11,10 +12,17 @@ use Illuminate\Support\Facades\Gate;
 
 class ReportController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         Gate::authorize('viewAny', Report::class);
-        return ReportResource::collection(Report::all());
+
+        $user = $request->user();
+
+        $reports = $user->role === 'admin'
+            ? Report::latest()->get()
+            : Report::where('email', $user->email)->latest()->get();
+
+        return ReportResource::collection($reports);
     }
 
     public function store(StoreReportRequest $request)

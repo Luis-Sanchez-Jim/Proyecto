@@ -11,25 +11,9 @@ class ClientPolicy
     /**
      * Determine whether the user can view any models.
      */
-    public function viewAny(User $user): bool { return true; }
-    public function view(User $user, Client $client): bool { return true; }
+    public function viewAny(User $user): bool { return $user->role === 'admin'; }
+    public function view(User $user, Client $client): bool { return $user->role === 'admin'; }
     public function create(User $user): bool { return $user->role === 'admin'; }
     public function update(User $user, Client $client): bool { return $user->role === 'admin'; }
     public function delete(User $user, Client $client): bool { return $user->role === 'admin'; }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Client $client): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Client $client): bool
-    {
-        return false;
-    }
 }

@@ -11,25 +11,30 @@ class ReportPolicy
     /**
      * Determine whether the user can view any models.
      */
-    public function viewAny(User $user): bool { return true; }
-    public function view(User $user, Report $report): bool { return true; }
-    public function create(User $user): bool { return $user->role === 'admin'; }
-    public function update(User $user, Report $report): bool { return $user->role === 'admin'; }
-    public function delete(User $user, Report $report): bool { return $user->role === 'admin'; }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Report $report): bool
+    public function viewAny(User $user): bool
     {
-        return false;
+        return in_array($user->role, ['admin', 'user']);
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Report $report): bool
+    public function view(User $user, Report $report): bool
     {
-        return false;
+        // Admin ve cualquier reporte; user solo los que tengan su mismo email
+        return $user->role === 'admin' || $report->email === $user->email;
     }
+
+    public function create(User $user): bool
+    {
+        return in_array($user->role, ['admin', 'user']);
+    }
+
+    public function update(User $user, Report $report): bool
+    {
+        return $user->role === 'admin';
+    }
+
+    public function delete(User $user, Report $report): bool
+    {
+        return $user->role === 'admin';
+    }
+
 }
