@@ -28,3 +28,5 @@ Thumbs.db
 /mobile/__pycache__/
 
 /public/securesys.apk
+
+*.db
